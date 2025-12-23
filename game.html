@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>Unit 10 完美挑戰賽</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f6; display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; width: 100%; max-width: 500px; padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); text-align: center; }
+        .progress { background: #eee; height: 10px; border-radius: 5px; margin: 15px 0; overflow: hidden; }
+        #bar { background: #28a745; width: 0%; height: 100%; transition: 0.3s; }
+        .q { font-size: 24px; font-weight: bold; margin: 20px 0; min-height: 60px; color: #333; }
+        .opts { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        button { padding: 12px; border: 1px solid #ddd; border-radius: 8px; background: #fff; cursor: pointer; font-size: 16px; }
+        button:hover:not(:disabled) { background: #f9f9f9; }
+        .correct { background: #d4edda !important; border-color: #28a745; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #dc3545; color: #721c24; }
+        #next { margin-top: 20px; width: 100%; padding: 15px; background: #007bff; color: white; border: none; border-radius: 8px; display: none; cursor: pointer; font-size: 16px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>🎯 Unit 10 完美挑戰</h2>
+    <div class="progress"><div id="bar"></div></div>
+    <div id="info" style="font-size: 14px; color: #666;">已掌握：0 / 剩餘：66 題</div>
+    <div class="q" id="q">準備開始...</div>
+    <div class="opts" id="opts"></div>
+    <button id="next" onclick="nextQ()">繼續挑戰</button>
+</div>
+
+<script>
+// 完整題庫
+const bank = [
+    {en:"accuracy", zh:"正確性"}, {en:"affordable", zh:"付得起的"}, {en:"appetizing", zh:"開胃的"},
+    {en:"blend", zh:"混合"}, {en:"constantly", zh:"不斷地"}, {en:"crush", zh:"壓扁/迷戀"},
+    {en:"currently", zh:"目前"}, {en:"evaluation", zh:"評估"}, {en:"harmonious", zh:"和諧的"},
+    {en:"horizon", zh:"視野/地平線"}, {en:"humble", zh:"謙虛的/不起眼的"}, {en:"magnificent", zh:"壯麗的"},
+    {en:"mislead", zh:"誤導"}, {en:"moisture", zh:"濕氣"}, {en:"panel", zh:"專家小組"},
+    {en:"refugee", zh:"難民"}, {en:"relatively", zh:"相對地"}, {en:"urgent", zh:"急迫的"},
+    {en:"volume", zh:"容量/音量"}, {en:"altitude", zh:"海拔"}, {en:"celebrity", zh:"名人"},
+    {en:"distinction", zh:"區別"}, {en:"ethical", zh:"倫理的"}, {en:"inhabitant", zh:"居民"},
+    {en:"initiate", zh:"開始"}, {en:"innovative", zh:"創新的"}, {en:"justify", zh:"證明...合理"},
+    {en:"literally", zh:"簡直"}, {en:"particle", zh:"微粒"}, {en:"refine", zh:"精煉"},
+    {en:"refreshment", zh:"茶點"}, {en:"resident", zh:"居民"}, {en:"sensation", zh:"知覺/轟動"},
+    {en:"spectacular", zh:"壯觀的"}, {en:"staple", zh:"主要的"}, {en:"sustainable", zh:"永續的"},
+    {en:"thrill", zh:"興奮"}, {en:"transaction", zh:"交易"}, {en:"transparent", zh:"透明的"},
+    {en:"virtually", zh:"幾乎"},
+    {en:"when it comes to", zh:"一提到"}, {en:"call for", zh:"需要/要求"}, {en:"at the cost of", zh:"以...為代價"},
+    {en:"all in all", zh:"總而言之"}, {en:"make for", zh:"促成"}, {en:"to name just a few", zh:"僅舉數例"},
+    {en:"days/years to come", zh:"接下來的幾年"}, {en:"chances are that", zh:"可能"},
+    {en:"on offer", zh:"可買到的"}, {en:"walk on air", zh:"很興奮"}, {en:"leave a lot to be desired", zh:"有很大進步空間"},
+    {en:"lay out", zh:"鋪開/擺放"}, {en:"apart from", zh:"除了...之外"}, {en:"on hand", zh:"在旁邊"},
+    {en:"turn to", zh:"求助於"}, {en:"go to extremes", zh:"採取極端手段"}, {en:"look into", zh:"調查"},
+    {en:"put off", zh:"延後"}, {en:"take after", zh:"與...相像"}, {en:"on the verge of", zh:"瀕臨"},
+    {en:"let alone", zh:"更不用說"}, {en:"give off", zh:"散發"}, {en:"in memory of", zh:"為了紀念"},
+    {en:"have to do with", zh:"與...有關"}, {en:"follow suit", zh:"仿效"}, {en:"in one's own right", zh:"靠自己"}
+];
+
+let pending = [...bank].sort(() => Math.random() - 0.5);
+let total = bank.length;
+let done = 0;
+
+function nextQ() {
+    if (pending.length === 0) {
+        document.getElementById('q').innerText = "🎉 恭喜！你已背完所有單字片語！";
+        document.getElementById('opts').innerHTML = "";
+        document.getElementById('next').style.display = "none";
+        return;
+    }
+
+    document.getElementById('next').style.display = "none";
+    let item = pending[0];
+    let isEn = Math.random() > 0.5;
+    let qTxt = isEn ? item.en : item.zh;
+    let correct = isEn ? item.zh : item.en;
+
+    document.getElementById('q').innerText = qTxt;
+    
+    let others = bank.filter(x => x.en !== item.en).sort(() => Math.random() - 0.5).slice(0, 3).map(x => isEn ? x.zh : x.en);
+    let options = [correct, ...others].sort(() => Math.random() - 0.5);
+
+    let optsDiv = document.getElementById('opts');
+    optsDiv.innerHTML = "";
+    
+    options.forEach(opt => {
+        let btn = document.createElement('button');
+        btn.className = "opt-btn";
+        btn.innerText = opt;
+        // 使用事件監聽器代替內聯 onclick，避免引號衝突
+        btn.addEventListener('click', function() {
+            check(this, opt, correct);
+        });
+        optsDiv.appendChild(btn);
+    });
+}
+
+function check(btn, sel, right) {
+    let btns = document.querySelectorAll('.opt-btn');
+    btns.forEach(b => b.disabled = true);
+
+    if (sel === right) {
+        btn.classList.add('correct');
+        pending.shift(); 
+        done++;
+    } else {
+        btn.classList.add('wrong');
+        btns.forEach(b => { if(b.innerText === right) b.classList.add('correct'); });
+        let wrongItem = pending.shift();
+        pending.push(wrongItem); 
+    }
+
+    document.getElementById('bar').style.width = (done / total * 100) + "%";
+    document.getElementById('info').innerText = `已掌握：${done} / 剩餘：${pending.length} 題`;
+    document.getElementById('next').style.display = "block";
+}
+
+nextQ();
+</script>
+</body>
+</html>
